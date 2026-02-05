@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyConnect | Airline Reservation System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style id="app-style">
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      color: #0d6efd;
+    }
+    
+    .hero-section {
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                  url('https://cdn.pixabay.com/photo/2017/06/05/11/01/airport-2373727_1280.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      padding: 100px 0;
+      margin-bottom: 30px;
+    }
+    
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .search-box {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .search-tab {
+      cursor: pointer;
+      padding: 10px 15px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+    
+    .search-tab.active {
+      border-bottom: 3px solid #0d6efd;
+      font-weight: 600;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+      transition: transform 0.3s;
+      margin-bottom: 20px;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .flight-card {
+      border-left: 4px solid #0d6efd;
+    }
+    
+    .flight-time {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    
+    .flight-duration {
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+    
+    .flight-path {
+      position: relative;
+      padding: 0 15px;
+    }
+    
+    .flight-path::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-bottom: 1px dashed #dee2e6;
+    }
+    
+    .flight-path i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 0 5px;
+      color: #6c757d;
+    }
+    
+    .seat-map {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    
+    .seat {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    
+    .seat.available {
+      background-color: #f8f9fa;
+    }
+    
+    .seat.selected {
+      background-color: #0d6efd;
+      color: white;
+      border-color: #0d6efd;
+    }
+    
+    .seat.unavailable {
+      background-color: #dee2e6;
+      cursor: not-allowed;
+      color: #adb5bd;
+    }
+    
+    .aisle {
+      grid-column: 3 / span 1;
+    }
+    
+    .profile-sidebar {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+      padding: 20px;
+    }
+    
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 15px;
+      display: block;
+    }
+    
+    .dashboard-stat {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    }
+    
+    .dashboard-stat i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    
+    .admin-section {
+      display: none;
+    }
+    
+    .agent-section {
+      display: none;
+    }
+    
+    .corporate-section {
+      display: none;
+    }
+    
+    .table-responsive {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    
+    footer {
+      background-color: #343a40;
+      color: #f8f9fa;
+      padding: 40px 0;
+      margin-top: 50px;
+    }
+    
+    @media (max-width: 767px) {
+      .hero-section {
+        padding: 50px 0;
+      }
+      
+      .search-box {
+        padding: 15px;
+      }
+    }
+    
+    /* Loading spinner */
+    .loader {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #0d6efd;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 2s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Notification styles */
+    .notification {
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+    }
+    
+    .notification-success {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+    
+    .notification-error {
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="javascript:void(0)">
+        <i class="fas fa-plane-departure me-2"></i>SkyConnect
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="javascript:void(0)">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="javascript:void(0)">Flights</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="javascript:void(0)">My Bookings</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="javascript:void(0)">Loyalty Program</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="javascript:void(0)">Contact Us</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center">
+          <div class="dropdown me-3">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userTypeDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              User Type
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="userTypeDropdown">
+              <li><a class="dropdown-item user-type-option" href="javascript:void(0)" data-type="general">General User</a></li>
+              <li><a class="dropdown-item user-type-option" href="javascript:void(0)" data-type="agent">Travel Agent</a></li>
+              <li><a class="dropdown-item user-type-option" href="javascript:void(0)" data-type="corporate">Corporate Customer</a></li>
+              <li><a class="dropdown-item user-type-option" href="javascript:void(0)" data-type="airline">Airline Staff</a></li>
+            </ul>
+          </div>
+          <button class="btn btn-outline-primary me-2" id="loginBtn">
+            <i class="fas fa-sign-in-alt me-1"></i>Login
+          </button>
+          <button class="btn btn-primary" id="signupBtn">
+            <i class="fas fa-user-plus me-1"></i>Sign Up
+          </button>
+          <div class="dropdown ms-2 d-none" id="userProfileDropdown">
+            <button class="btn btn-link dropdown-toggle text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" alt="User Profile" width="32" height="32" class="rounded-circle me-1">
+              <span class="user-name">John Doe</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-user me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-ticket-alt me-2"></i>My Bookings</a></li>
+              <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-medal me-2"></i>Loyalty Points</a></li>
+              <li><a class="dropdown-item" href="javascript:void(0)"><i class="fas fa-bell me-2"></i>Notifications</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="javascript:void(0)" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- General User View -->
+  <div class="general-section">
+    <!-- Hero Section with Search Box -->
+    <div class="hero-section">
+      <div class="container">
+        <div class="hero-content text-center mb-5">
+          <h1 class="display-4 fw-bold mb-3">Find and Book Your Perfect Flight</h1>
+          <p class="lead mb-0">Connecting you to over 500+ destinations worldwide</p>
+        </div>
+        
+        <!-- Search Box -->
+        <div class="search-box">
+          <!-- Search Tabs -->
+          <div class="d-flex mb-4">
+            <div class="search-tab active" id="flight-tab">
+              <i class="fas fa-plane me-2"></i>Flights
+            </div>
+            <div class="search-tab ms-3" id="status-tab">
+              <i class="fas fa-info-circle me-2"></i>Flight Status
+            </div>
+            <div class="search-tab ms-3" id="checkin-tab">
+              <i class="fas fa-check-circle me-2"></i>Check-in
+            </div>
+          </div>
+          
+          <!-- Flight Search Form -->
+          <form id="flight-search-form">
+            <div class="row mb-3">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="origin" placeholder="From">
+                  <label for="origin"><i class="fas fa-plane-departure me-2"></i>From</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="destination" placeholder="To">
+                  <label for="destination"><i class="fas fa-plane-arrival me-2"></i>To</label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-3 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <input type="date" class="form-control" id="departDate">
+                  <label for="departDate"><i class="fas fa-calendar me-2"></i>Depart</label>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <input type="date" class="form-control" id="returnDate">
+                  <label for="returnDate"><i class="fas fa-calendar-alt me-2"></i>Return</label>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <select class="form-select" id="passengers">
+                    <option value="1">1 Passenger</option>
+                    <option value="2">2 Passengers</option>
+                    <option value="3">3 Passengers</option>
+                    <option value="4">4+ Passengers</option>
+                  </select>
+                  <label for="passengers"><i class="fas fa-users me-2"></i>Passengers</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-floating">
+                  <select class="form-select" id="class">
+                    <option value="economy">Economy</option>
+                    <option value="premium">Premium Economy</option>
+                    <option value="business">Business</option>
+                    <option value="first">First Class</option>
+                  </select>
+                  <label for="class"><i class="fas fa-chair me-2"></i>Class</label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="directFlights">
+                <label class="form-check-label" for="directFlights">
+                  Direct flights only
+                </label>
+              </div>
+              <button type="button" class="btn btn-primary btn-lg px-4" id="searchFlightsBtn">
+                <i class="fas fa-search me-2"></i>Search Flights
+              </button>
+            </div>
+          </form>
+          
+          <!-- Flight Status Form (Hidden by default) -->
+          <form id="flight-status-form" class="d-none">
+            <div class="row mb-3">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="flightNumber" placeholder="Flight Number">
+                  <label for="flightNumber"><i class="fas fa-plane me-2"></i>Flight Number</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="date" class="form-control" id="flightDate">
+                  <label for="flightDate"><i class="fas fa-calendar me-2"></i>Date</label>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end">
+              <button type="button" class="btn btn-primary btn-lg px-4">
+                <i class="fas fa-search me-2"></i>Check Status
+              </button>
+            </div>
+          </form>
+          
+          <!-- Check-in Form (Hidden by default) -->
+          <form id="check-in-form" class="d-none">
+            <div class="row mb-3">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="bookingReference" placeholder="Booking Reference">
+                  <label for="bookingReference"><i class="fas fa-bookmark me-2"></i>Booking Reference</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="lastName" placeholder="Last Name">
+                  <label for="lastName"><i class="fas fa-user me-2"></i>Last Name</label>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end">
+              <button type="button" class="btn btn-primary btn-lg px-4">
+                <i class="fas fa-check-circle me-2"></i>Check In
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Flight Search Results Section -->
+    <section class="container mb-5 d-none" id="searchResultsSection">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Flight Search Results</h2>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-sort me-1"></i>Sort By
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="javascript:void(0)">Price: Low to High</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)">Price: High to Low</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)">Duration: Shortest</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)">Departure: Earliest</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)">Departure: Latest</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3">
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Filters</h5>
+              <hr>
+              
+              <h6 class="mb-2">Price Range</h6>
+              <input type="range" class="form-range" min="0" max="1000" step="50" id="priceRange">
+              <div class="d-flex justify-content-between">
+                <span>$0</span>
+                <span>$1000</span>
+              </div>
+              
+              <hr>
+              
+              <h6 class="mb-2">Airlines</h6>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="airline1">
+                <label class="form-check-label" for="airline1">SkyConnect Airways</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="airline2">
+                <label class="form-check-label" for="airline2">Global Air</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="airline3">
+                <label class="form-check-label" for="airline3">TransAtlantic</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="airline4">
+                <label class="form-check-label" for="airline4">Pacific Wings</label>
+              </div>
+              
+              <hr>
+              
+              <h6 class="mb-2">Departure Time</h6>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="morning">
+                <label class="form-check-label" for="morning">Morning (6AM - 12PM)</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="afternoon">
+                <label class="form-check-label" for="afternoon">Afternoon (12PM - 6PM)</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="evening">
+                <label class="form-check-label" for="evening">Evening (6PM - 12AM)</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="night">
+                <label class="form-check-label" for="night">Night (12AM - 6AM)</label>
+              </div>
+              
+              <hr>
+              
+              <h6 class="mb-2">Stops</h6>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="nonstop">
+                <label class="form-check-label" for="nonstop">Nonstop</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="oneStop">
+                <label class="form-check-label" for="oneStop">1 Stop</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="multiStop">
+                <label class="form-check-label" for="multiStop">2+ Stops</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Flight Results -->
+        <div class="col-md-9">
+          <!-- Flight Card Example 1 -->
+          <div class="card flight-card mb-3">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 d-flex align-items-center">
+                  <img src="https://cdn.pixabay.com/photo/2013/07/13/12/43/flag-160486_1280.png" alt="Airline Logo" width="40" height="40" class="me-3">
+                  <div>
+                    <div class="text-muted">SkyConnect</div>
+                    <div class="small">SC 1234</div>
+                  </div>
+                </div>
+                
+                <div class="col-md-6">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-center">
+                      <div class="flight-time">08:00</div>
+                      <div>JFK</div>
+                    </div>
+                    
+                    <div class="flight-path flex-grow-1 px-3 text-center">
+                      <div class="flight-duration">2h 30m</div>
+                      <i class="fas fa-plane"></i>
+                    </div>
+                    
+                    <div class="text-center">
+                      <div class="flight-time">10:30</div>
+                      <div>LAX</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-3 text-end">
+                  <div class="fs-3 text-primary fw-bold">$299</div>
+                  <button class="btn btn-primary mt-2" onclick="showFlightDetails('flight1')">Select</button>
+                </div>
+              </div>
+              
+              <div id="flight1Details" class="mt-3 d-none">
+                <hr>
+                <div class="row">
+                  <div class="col-md-6">
+                    <h6>Flight Details</h6>
+                    <div class="d-flex">
+                      <div class="me-4">
+                        <div class="small fw-bold">Departure</div>
+                        <div>08:00 AM, Jun 15</div>
+                        <div>John F. Kennedy International (JFK)</div>
+                        <div>New York, NY</div>
+                      </div>
+                      <div>
+                        <div class="small fw-bold">Arrival</div>
+                        <div>10:30 AM, Jun 15</div>
+                        <div>Los Angeles International (LAX)</div>
+                        <div>Los Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <h6>Fare Details</h6>
+                    <div class="d-flex justify-content-between">
+                      <span>Base Fare:</span>
+                      <span>$249.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span>Taxes & Fees:</span>
+                      <span>$50.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                      <span>Total:</span>
+                      <span>$299.00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Flight Card Example 2 -->
+          <div class="card flight-card mb-3">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 d-flex align-items-center">
+                  <img src="https://cdn.pixabay.com/photo/2013/07/13/12/43/flag-160486_1280.png" alt="Airline Logo" width="40" height="40" class="me-3">
+                  <div>
+                    <div class="text-muted">Global Air</div>
+                    <div class="small">GA 5678</div>
+                  </div>
+                </div>
+                
+                <div class="col-md-6">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-center">
+                      <div class="flight-time">10:15</div>
+                      <div>JFK</div>
+                    </div>
+                    
+                    <div class="flight-path flex-grow-1 px-3 text-center">
+                      <div class="flight-duration">5h 45m</div>
+                      <i class="fas fa-plane"></i>
+                    </div>
+                    
+                    <div class="text-center">
+                      <div class="flight-time">16:00</div>
+                      <div>LAX</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-md-3 text-end">
+                  <div class="fs-3 text-primary fw-bold">$249</div>
+                  <button class="btn btn-primary mt-2" onclick="showFlightDetails('flight2')">Select</button>
+                </div>
+              </div>
+              
+              <div id="flight2Details" class="mt-3 d-none">
+                <hr>
+                <div class="row">
+                  <div class="col-md-6">
+                    <h6>Flight Details</h6>
+                    <div class="d-flex">
+                      <div class="me-4">
+                        <div class="small fw-bold">Departure</div>
+                        <div>10:15 AM, Jun 15</div>
+                        <div>John F. Kennedy International (JFK)</div>
+                        <div>New York, NY</div>
+                      </div>
+                      <div>
+                        <div class="small fw-bold">Arrival</div>
+                        <div>04:00 PM, Jun 15</div>
+                        <div>Los Angeles International (LAX)</div>
+                        <div>Los Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <h6>Fare Details</h6>
+                    <div class="d-flex justify-content-between">
+                      <span>Base Fare:</span>
+                      <span>$199.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span>Taxes & Fees:</span>
+                      <span>$50.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                      <span>Total:</span>
+                      <span>$249.00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Loading indicator -->
+          <div class="loader" id="flightsLoader"></div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Booking Form Section -->
+    <section class="container mb-5 d-none" id="bookingFormSection">
+      <div class="row">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header bg-white">
+              <h3 class="card-title">Passenger Information</h3>
+            </div>
+            <div class="card-body">
+              <form id="passengerForm">
+                <div class="alert alert-info">
+                  <i class="fas fa-info-circle me-2"></i>Please enter passenger details as they appear on government-issued ID.
+                </div>
+                
+                <!-- Passenger 1 -->
+                <div class="passenger-form mb-4">
+                  <h5>Passenger 1 <span class="badge bg-primary">Primary</span></h5>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="firstName1" placeholder="First Name">
+                        <label for="firstName1">First Name</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="lastName1" placeholder="Last Name">
+                        <label for="lastName1">Last Name</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="date" class="form-control" id="dob1">
+                        <label for="dob1">Date of Birth</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <select class="form-select" id="gender1">
+                          <option value="">Select...</option>
+                          <option value="male">Male</option>
+                          <option value="female">Female</option>
+                          <option value="other">Other</option>
+                        </select>
+                        <label for="gender1">Gender</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="email" class="form-control" id="email1" placeholder="Email">
+                        <label for="email1">Email</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="tel" class="form-control" id="phone1" placeholder="Phone">
+                        <label for="phone1">Phone</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Seat Selection Section -->
+                <h5 class="mb-3">Select Your Seat</h5>
+                <div class="mb-4">
+                  <div class="card">
+                    <div class="card-body text-center">
+                      <h6 class="text-center mb-4">Aircraft Seating Map</h6>
+                      <div class="d-flex justify-content-between mb-2">
+                        <span>Front</span>
+                        <span>Rear</span>
+                      </div>
+                      <div class="seat-map mx-auto" style="max-width: 300px;">
+                        <!-- Row 1 -->
+                        <div class="seat available" data-seat="1A">1A</div>
+                        <div class="seat available" data-seat="1B">1B</div>
+                        <div class="aisle"></div>
+                        <div class="seat available" data-seat="1C">1C</div>
+                        <div class="seat unavailable" data-seat="1D">1D</div>
+                        <!-- Row 2 -->
+                        <div class="seat unavailable" data-seat="2A">2A</div>
+                        <div class="seat available" data-seat="2B">2B</div>
+                        <div class="aisle"></div>
+                        <div class="seat available" data-seat="2C">2C</div>
+                        <div class="seat available" data-seat="2D">2D</div>
+                        <!-- Row 3 -->
+                        <div class="seat available" data-seat="3A">3A</div>
+                        <div class="seat available" data-seat="3B">3B</div>
+                        <div class="aisle"></div>
+                        <div class="seat unavailable" data-seat="3C">3C</div>
+                        <div class="seat available" data-seat="3D">3D</div>
+                        <!-- Row 4 -->
+                        <div class="seat available" data-seat="4A">4A</div>
+                        <div class="seat available" data-seat="4B">4B</div>
+                        <div class="aisle"></div>
+                        <div class="seat available" data-seat="4C">4C</div>
+                        <div class="seat available" data-seat="4D">4D</div>
+                      </div>
+                      
+                      <div class="d-flex justify-content-center mt-4">
+                        <div class="me-3">
+                          <div class="seat available me-1 d-inline-block"></div>
+                          <span>Available</span>
+                        </div>
+                        <div class="me-3">
+                          <div class="seat selected me-1 d-inline-block"></div>
+                          <span>Selected</span>
+                        </div>
+                        <div>
+                          <div class="seat unavailable me-1 d-inline-block"></div>
+                          <span>Unavailable</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Payment Information -->
+                <h5 class="mb-3">Payment Information</h5>
+                <div class="mb-4">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="cardName" placeholder="Name on Card">
+                        <label for="cardName">Name on Card</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="cardNumber" placeholder="Card Number">
+                        <label for="cardNumber">Card Number</label>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-floating">
+                        <input type="month" class="form-control" id="expDate">
+                        <label for="expDate">Expiration Date</label>
+                      </div>
+                    </div>
+                    <div class="col-md-2">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="cvv" placeholder="CVV">
+                        <label for="cvv">CVV</label>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-floating">
+                        <input type="text" class="form-control" id="billingZip" placeholder="Billing Zip">
+                        <label for="billingZip">Billing Zip Code</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Terms and Conditions -->
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="termsCheck">
+                  <label class="form-check-label" for="termsCheck">
+                    I agree to the <a href="javascript:void(0)">terms and conditions</a> and <a href="javascript:void(0)">privacy policy</a>
+                  </label>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="d-grid">
+                  <button type="button" class="btn btn-primary btn-lg" id="completeBookingBtn">
+                    <i class="fas fa-check-circle me-2"></i>Complete Booking
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header bg-white">
+              <h3 class="card-title">Order Summary</h3>
+            </div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Flight Details</h5>
+                <span class="badge bg-primary">Economy</span>
+              </div>
+              
+              <div class="mb-3">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-plane-departure me-3 text-primary"></i>
+                  <div>
+                    <div class="fw-bold">New York (JFK) → Los Angeles (LAX)</div>
+                    <div class="small text-muted">Jun 15, 2025 • 08:00 - 10:30</div>
+                  </div>
+                </div>
+                
+                <div class="small">
+                  <div><strong>Flight:</strong> SC 1234</div>
+                  <div><strong>Duration:</strong> 2h 30m</div>
+                </div>
+              </div>
+              
+              <hr>
+              
+              <div>
+                <h5 class="mb-3">Price Details</h5>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Base Fare (1 Adult)</span>
+                  <span>$249.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Taxes & Fees</span>
+                  <span>$50.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Seat Selection</span>
+                  <span>Included</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                  <span>Total</span>
+                  <span class="fs-5 text-primary">$299.00</span>
+                </div>
+              </div>
+              
+              <hr>
+              
+              <div>
+                <h5 class="mb-2">Need Help?</h5>
+                <p class="small">For assistance with your booking, contact our customer support:</p>
+                <div class="mb-1"><i class="fas fa-phone me-2"></i>1-800-SKY-CONN</div>
+                <div><i class="fas fa-envelope me-2"></i>support@skyconnect.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Booking Confirmation Section -->
+    <section class="container mb-5 d-none" id="confirmationSection">
+      <div class="card">
+        <div class="card-body text-center p-5">
+          <div class="mb-4">
+            <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+          </div>
+          <h2 class="mb-3">Booking Confirmed!</h2>
+          <p class="lead mb-4">Thank you for booking with SkyConnect. Your reservation has been confirmed.</p>
+          
+          <div class="row justify-content-center mb-4">
+            <div class="col-md-8">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between mb-3">
+                    <div>
+                      <strong>Booking Reference:</strong>
+                      <div class="fs-5">ABC123</div>
+                    </div>
+                    <div>
+                      <strong>E-Ticket Number:</strong>
+                      <div class="fs-5">0123456789</div>
+                    </div>
+                  </div>
+                  
+                  <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-plane-departure me-3 text-primary"></i>
+                    <div>
+                      <div class="fw-bold">New York (JFK) → Los Angeles (LAX)</div>
+                      <div class="small text-muted">Jun 15, 2025 • 08:00 - 10:30 • SC 1234</div>
+                    </div>
+                  </div>
+                  
+                  <hr>
+                  
+                  <div class="row mb-3">
+                    <div class="col-md-6 text-start">
+                      <strong>Passenger:</strong>
+                      <div>John Doe</div>
+                    </div>
+                    <div class="col-md-6 text-start">
+                      <strong>Seat:</strong>
+                      <div>3B</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="d-flex justify-content-center gap-3">
+            <button class="btn btn-primary">
+              <i class="fas fa-print me-2"></i>Print E-Ticket
+            </button>
+            <button class="btn btn-outline-primary">
+              <i class="fas fa-envelope me-2"></i>Email Receipt
+            </button>
+            <button class="btn btn-outline-primary">
+              <i class="fas fa-check-circle me-2"></i>Online Check-In
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Featured Destinations -->
+    <section class="container mb-5">
+      <h2 class="mb-4">Featured Destinations</h2>
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <img src="https://cdn.pixabay.com/photo/2017/03/21/10/27/usa-2161936_1280.jpg" class="card-img-top" alt="New York City" height="200" style="object-fit: cover;">
+            <div class="card-body">
+              <h5 class="card-title">New York City</h5>
+              <p class="card-text">Experience the vibrant energy of the Big Apple with its iconic skyline, Broadway shows, and Central Park.</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <div><strong class="text-primary">From $199</strong></div>
+                <button class="btn btn-outline-primary">Explore</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <img src="https://cdn.pixabay.com/photo/2018/08/14/13/23/ocean-3605547_1280.jpg" class="card-img-top" alt="Los Angeles" height="200" style="object-fit: cover;">
+            <div class="card-body">
+              <h5 class="card-title">Los Angeles</h5>
+              <p class="card-text">Discover the glitz and glamour of Hollywood, beautiful beaches, and year-round sunshine.</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <div><strong class="text-primary">From $249</strong></div>
+                <button class="btn btn-outline-primary">Explore</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <img src="https://cdn.pixabay.com/photo/2014/07/30/02/00/iceberg-404966_1280.jpg" class="card-img-top" alt="Chicago" height="200" style="object-fit: cover;">
+            <div class="card-body">
+              <h5 class="card-title">Chicago</h5>
+              <p class="card-text">Visit the Windy City's stunning architecture, world-class museums, and vibrant food scene.</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <div><strong class="text-primary">From $179</strong></div>
+                <button class="btn btn-outline-primary">Explore</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- User Testimonials -->
+    <section class="container mb-5">
+      <h2 class="mb-4">What Our Customers Say</h2>
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="mb-3 text-warning">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+              </div>
+              <p class="card-text">"Booking my flights with SkyConnect was incredibly easy. The website is user-friendly and the customer service team was very helpful when I needed to change my travel dates."</p>
+              <div class="d-flex align-items-center">
+                <img src="https://cdn.pixabay.com/photo/2016/11/21/12/42/beard-1845166_1280.jpg" alt="Customer" width="40" height="40" class="rounded-circle me-2">
+                <div>
+                  <strong>Robert Johnson</strong>
+                  <div class="small text-muted">Business Traveler</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="mb-3 text-warning">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+              </div>
+              <p class="card-text">"I love the loyalty program! I've accumulated enough points for a free flight in just a few months. The mobile app makes it super convenient to track my points and book flights."</p>
+              <div class="d-flex align-items-center">
+                <img src="https://cdn.pixabay.com/photo/2018/01/15/07/51/woman-3083383_1280.jpg" alt="Customer" width="40" height="40" class="rounded-circle me-2">
+                <div>
+                  <strong>Sarah Williams</strong>
+                  <div class="small text-muted">Frequent Flyer</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="mb-3 text-warning">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+              </div>
+              <p class="card-text">"The seat selection feature is so helpful! I was able to choose the perfect seats for my family of four, and the check-in process was seamless. We'll definitely be flying with SkyConnect again!"</p>
+              <div class="d-flex align-items-center">
+                <img src="https://cdn.pixabay.com/photo/2016/11/29/09/38/adult-1868750_1280.jpg" alt="Customer" width="40" height="40" class="rounded-circle me-2">
+                <div>
+                  <strong>Michael Chen</strong>
+                  <div class="small text-muted">Family Traveler</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- Travel Agent View -->
+  <div class="agent-section">
+    <div class="container py-5">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+          <div class="profile-sidebar">
+            <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" alt="Agent Profile" class="user-avatar">
+            <h5 class="text-center mb-3">Travel Agent Portal</h5>
+            <hr>
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link active" href="javascript:void(0)">
+                  <i class="fas fa-search me-2"></i>Search Flights
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-users me-2"></i>Customer Management
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-ticket-alt me-2"></i>Bookings
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-exchange-alt me-2"></i>Changes & Cancellations
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-chart-line me-2"></i>Commission Reports
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-cog me-2"></i>Settings
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+          <h2 class="mb-4">Travel Agent Dashboard</h2>
+          
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-ticket-alt text-primary"></i>
+                <h3 class="mt-2">28</h3>
+                <p class="text-muted mb-0">Bookings This Month</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-dollar-sign text-success"></i>
+                <h3 class="mt-2">$4,250</h3>
+                <p class="text-muted mb-0">Commission Earned</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-users text-info"></i>
+                <h3 class="mt-2">124</h3>
+                <p class="text-muted mb-0">Active Customers</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card mb-4">
+            <div class="card-header bg-white">
+              <h5 class="card-title mb-0">Advanced Flight Search</h5>
+            </div>
+            <div class="card-body">
+              <form>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="agentOrigin" placeholder="From">
+                      <label for="agentOrigin">Origin</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="agentDestination" placeholder="To">
+                      <label for="agentDestination">Destination</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <input type="date" class="form-control" id="agentDepartDate">
+                      <label for="agentDepartDate">Depart Date</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <input type="date" class="form-control" id="agentReturnDate">
+                      <label for="agentReturnDate">Return Date</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <select class="form-select" id="agentPassengers">
+                        <option value="1">1 Passenger</option>
+                        <option value="2">2 Passengers</option>
+                        <option value="3">3 Passengers</option>
+                        <option value="4">4+ Passengers</option>
+                      </select>
+                      <label for="agentPassengers">Passengers</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <select class="form-select" id="agentClass">
+                        <option value="economy">Economy</option>
+                        <option value="premium">Premium Economy</option>
+                        <option value="business">Business</option>
+                        <option value="first">First Class</option>
+                      </select>
+                      <label for="agentClass">Class</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <select class="form-select" id="agentAirline">
+                        <option value="">Any Airline</option>
+                        <option value="SC">SkyConnect</option>
+                        <option value="GA">Global Air</option>
+                        <option value="TA">TransAtlantic</option>
+                        <option value="PW">Pacific Wings</option>
+                      </select>
+                      <label for="agentAirline">Preferred Airline</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="customerReference" placeholder="Customer Reference">
+                      <label for="customerReference">Customer Reference</label>
+                    </div>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="button" class="btn btn-primary">
+                      <i class="fas fa-search me-2"></i>Search Flights
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2">
+                      <i class="fas fa-filter me-2"></i>More Filters
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          
+          <div class="card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0">Recent Bookings</h5>
+              <button class="btn btn-sm btn-outline-primary">View All</button>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Booking Ref</th>
+                      <th>Customer Name</th>
+                      <th>Route</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>SC12345</td>
+                      <td>Emily Wilson</td>
+                      <td>JFK → LAX</td>
+                      <td>Jun 15, 2025</td>
+                      <td><span class="badge bg-success">Confirmed</span></td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary me-1">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>SC12346</td>
+                      <td>Mark Thompson</td>
+                      <td>SFO → MIA</td>
+                      <td>Jun 18, 2025</td>
+                      <td><span class="badge bg-warning text-dark">Pending</span></td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary me-1">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>SC12347</td>
+                      <td>Jessica Brown</td>
+                      <td>DFW → SEA</td>
+                      <td>Jun 20, 2025</td>
+                      <td><span class="badge bg-success">Confirmed</span></td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary me-1">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0">Special Promotions</h5>
+              <span class="badge bg-danger">New</span>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-primary mb-3">
+                <strong>Summer Sale!</strong> Earn double commission on all international flights booked by June 30th.
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title">Business Class Promotion</h6>
+                      <p class="card-text small">15% off on business class fares to Europe. Use code: AGENT15BIZ</p>
+                      <button class="btn btn-sm btn-outline-primary">Copy Code</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title">Group Booking Discount</h6>
+                      <p class="card-text small">Special rates for groups of 10+ travelers. Extra 5% commission.</p>
+                      <button class="btn btn-sm btn-outline-primary">Learn More</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Corporate Customer View -->
+  <div class="corporate-section">
+    <div class="container py-5">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+          <div class="profile-sidebar">
+            <img src="https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517433_1280.png" alt="Corporate Profile" class="user-avatar">
+            <h5 class="text-center mb-1">Acme Corporation</h5>
+            <p class="text-center text-muted small mb-3">Premium Corporate Member</p>
+            <hr>
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link active" href="javascript:void(0)">
+                  <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-search me-2"></i>Book Travel
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-ticket-alt me-2"></i>Trip Management
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-users me-2"></i>Employee Management
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-file-invoice-dollar me-2"></i>Expense Reports
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-chart-bar me-2"></i>Analytics
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="javascript:void(0)">
+                  <i class="fas fa-cog me-2"></i>Account Settings
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+          <h2 class="mb-4">Corporate Travel Dashboard</h2>
+          
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-plane text-primary"></i>
+                <h3 class="mt-2">142</h3>
+                <p class="text-muted mb-0">Active Trips</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-dollar-sign text-success"></i>
+                <h3 class="mt-2">$45,720</h3>
+                <p class="text-muted mb-0">YTD Travel Spend</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-percentage text-info"></i>
+                <h3 class="mt-2">12%</h3>
+                <p class="text-muted mb-0">Policy Savings</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card mb-4">
+            <div class="card-header bg-white">
+              <h5 class="card-title mb-0">Quick Travel Request</h5>
+            </div>
+            <div class="card-body">
+              <form>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <select class="form-select" id="travelerId">
+                        <option value="">Select Employee</option>
+                        <option value="1">Sarah Johnson - Marketing</option>
+                        <option value="2">Michael Lee - Sales</option>
+                        <option value="3">Jessica Wang - Engineering</option>
+                        <option value="4">David Miller - Finance</option>
+                      </select>
+                      <label for="travelerId">Traveler</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <select class="form-select" id="travelPurpose">
+                        <option value="">Select Purpose</option>
+                        <option value="meeting">Client Meeting</option>
+                        <option value="conference">Conference</option>
+                        <option value="training">Training</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <label for="travelPurpose">Purpose of Travel</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="corpOrigin" placeholder="From">
+                      <label for="corpOrigin">Origin</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="corpDestination" placeholder="To">
+                      <label for="corpDestination">Destination</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <input type="date" class="form-control" id="corpDepartDate">
+                      <label for="corpDepartDate">Depart Date</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <input type="date" class="form-control" id="corpReturnDate">
+                      <label for="corpReturnDate">Return Date</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <select class="form-select" id="corpClass">
+                        <option value="economy">Economy</option>
+                        <option value="premium">Premium Economy</option>
+                        <option value="business">Business</option>
+                        <option value="first">First Class</option>
+                      </select>
+                      <label for="corpClass">Preferred Class</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="costCenter" placeholder="Cost Center">
+                      <label for="costCenter">Cost Center</label>
+                    </div>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="button" class="btn btn-primary">
+                      <i class="fas fa-search me-2"></i>Find Options
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2">
+                      <i class="fas fa-calendar-alt me-2"></i>Schedule Later
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0">Upcoming Trips</h5>
+                  <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                  <div class="list-group list-group-flush">
+                    <div class="list-group-item">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <div class="fw-bold">New York → San Francisco</div>
+                          <div class="small text-muted">Sarah Johnson • Jun 22-25, 2025</div>
+                        </div>
+                        <span class="badge bg-primary">Approved</span>
+                      </div>
+                    </div>
+                    <div class="list-group-item">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <div class="fw-bold">Boston → Chicago</div>
+                          <div class="small text-muted">Michael Lee • Jun 28-30, 2025</div>
+                        </div>
+                        <span class="badge bg-warning text-dark">Pending</span>
+                      </div>
+                    </div>
+                    <div class="list-group-item">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <div class="fw-bold">Seattle → Austin</div>
+                          <div class="small text-muted">Jessica Wang • Jul 5-8, 2025</div>
+                        </div>
+                        <span class="badge bg-primary">Approved</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0">Policy Compliance</h5>
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                      Q2 2025
+                    </button>
+                    <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" href="javascript:void(0)">Q1 2025</a></li>
+                      <li><a class="dropdown-item" href="javascript:void(0)">Q2 2025</a></li>
+                      <li><a class="dropdown-item" href="javascript:void(0)">Q3 2025</a></li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>Advance Booking Policy</div>
+                    <div>
+                      <div class="progress" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 85%"></div>
+                      </div>
+                      <div class="small text-end">85%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>Preferred Airlines</div>
+                    <div>
+                      <div class="progress" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 92%"></div>
+                      </div>
+                      <div class="small text-end">92%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>Cabin Class Compliance</div>
+                    <div>
+                      <div class="progress" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 76%"></div>
+                      </div>
+                      <div class="small text-end">76%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>Budget Adherence</div>
+                    <div>
+                      <div class="progress" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 65%"></div>
+                      </div>
+                      <div class="small text-end">65%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0">Travel Spend Analytics</h5>
+              <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary btn-sm active">Monthly</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm">Quarterly</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm">Yearly</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-8">
+                  <canvas id="spendChart" height="250"></canvas>
+                </div>
+                <div class="col-md-4">
+                  <h6>Top Destinations</h6>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      New York
+                      <span class="badge bg-primary rounded-pill">24%</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      San Francisco
+                      <span class="badge bg-primary rounded-pill">18%</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      Chicago
+                      <span class="badge bg-primary rounded-pill">14%</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      Boston
+                      <span class="badge bg-primary rounded-pill">11%</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      Seattle
+                      <span class="badge bg-primary rounded-pill">9%</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Airline Staff View -->
+  <div class="admin-section">
+    <div class="container-fluid py-4">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2">
+          <div class="card">
+            <div class="card-body p-0">
+              <div class="p-3 text-center">
+                <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" alt="Admin Avatar" width="60" height="60" class="rounded-circle mb-3">
+                <h6 class="mb-0">Airline Staff Portal</h6>
+                <div class="small text-muted mb-3">Administrator</div>
+              </div>
+              <div class="list-group list-group-flush">
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action active">
+                  <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-plane me-2"></i>Flight Management
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-users me-2"></i>Passenger Manifests
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-ticket-alt me-2"></i>Booking Management
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-tags me-2"></i>Fare Management
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-chart-line me-2"></i>Reports
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                  <i class="fas fa-cog me-2"></i>System Settings
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-10">
+          <h2 class="mb-4">Airline Staff Dashboard</h2>
+          
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-plane-departure text-primary"></i>
+                <h3 class="mt-2">42</h3>
+                <p class="text-muted mb-0">Today's Departures</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-plane-arrival text-success"></i>
+                <h3 class="mt-2">38</h3>
+                <p class="text-muted mb-0">Today's Arrivals</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-users text-info"></i>
+                <h3 class="mt-2">2,456</h3>
+                <p class="text-muted mb-0">Passengers Today</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="dashboard-stat text-center">
+                <i class="fas fa-exclamation-triangle text-warning"></i>
+                <h3 class="mt-2">3</h3>
+                <p class="text-muted mb-0">Delayed Flights</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-8">
+              <div class="card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0">Flight Schedule Management</h5>
+                  <button class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>Add New Flight
+                  </button>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Flight #</th>
+                          <th>Route</th>
+                          <th>Departure</th>
+                          <th>Arrival</th>
+                          <th>Aircraft</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>SC 1234</td>
+                          <td>JFK → LAX</td>
+                          <td>08:00 AM</td>
+                          <td>10:30 AM</td>
+                          <td>Boeing 737-800</td>
+                          <td><span class="badge bg-success">On Time</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary me-1">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>SC 5678</td>
+                          <td>LAX → ORD</td>
+                          <td>11:30 AM</td>
+                          <td>05:45 PM</td>
+                          <td>Airbus A320</td>
+                          <td><span class="badge bg-warning text-dark">Delayed</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary me-1">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>SC 9012</td>
+                          <td>ORD → MIA</td>
+                          <td>02:15 PM</td>
+                          <td>06:00 PM</td>
+                          <td>Boeing 787-9</td>
+                          <td><span class="badge bg-success">On Time</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary me-1">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>SC 3456</td>
+                          <td>SFO → SEA</td>
+                          <td>04:30 PM</td>
+                          <td>06:45 PM</td>
+                          <td>Airbus A321</td>
+                          <td><span class="badge bg-success">On Time</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary me-1">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>SC 7890</td>
+                          <td>DFW → LAS</td>
+                          <td>07:00 PM</td>
+                          <td>08:15 PM</td>
+                          <td>Boeing 737-800</td>
+                          <td><span class="badge bg-danger">Cancelled</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-primary me-1">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="card h-100">
+                <div class="card-header bg-white">
+                  <h5 class="card-title mb-0">Flight Load Factors</h5>
+                </div>
+                <div class="card-body">
+                  <canvas id="loadFactorChart" height="220"></canvas>
+                  <hr>
+                  <h6 class="mb-3">Load Factor by Class</h6>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>Economy</div>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 88%"></div>
+                      </div>
+                      <div class="small">88%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>Premium Economy</div>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 76%"></div>
+                      </div>
+                      <div class="small">76%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>Business</div>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 62%"></div>
+                      </div>
+                      <div class="small">62%</div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>First</div>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 100px; height: 8px;">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 45%"></div>
+                      </div>
+                      <div class="small">45%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0">Passenger Manifest</h5>
+                  <div class="input-group" style="width: 200px;">
+                    <input type="text" class="form-control form-control-sm" placeholder="Flight Number">
+                    <button class="btn btn-outline-secondary btn-sm" type="button">
+                      <i class="fas fa-search"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Seat</th>
+                          <th>Name</th>
+                          <th>Status</th>
+                          <th>Special Requests</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>3A</td>
+                          <td>John Smith</td>
+                          <td><span class="badge bg-success">Checked In</span></td>
+                          <td>Vegetarian Meal</td>
+                        </tr>
+                        <tr>
+                          <td>3B</td>
+                          <td>Mary Johnson</td>
+                          <td><span class="badge bg-success">Checked In</span></td>
+                          <td>Wheelchair Assistance</td>
+                        </tr>
+                        <tr>
+                          <td>4C</td>
+                          <td>Robert Brown</td>
+                          <td><span class="badge bg-warning text-dark">Not Checked In</span></td>
+                          <td>None</td>
+                        </tr>
+                        <tr>
+                          <td>5D</td>
+                          <td>Patricia Davis</td>
+                          <td><span class="badge bg-success">Checked In</span></td>
+                          <td>Exit Row</td>
+                        </tr>
+                        <tr>
+                          <td>6A</td>
+                          <td>Jennifer Wilson</td>
+                          <td><span class="badge bg-warning text-dark">Not Checked In</span></td>
+                          <td>None</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="card mb-4">
+                <div class="card-header bg-white">
+                  <h5 class="card-title mb-0">Fare Management</h5>
+                </div>
+                <div class="card-body">
+                  <form>
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <input type="text" class="form-control" id="routeSelect" placeholder="Route">
+                          <label for="routeSelect">Route</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-floating">
+                          <select class="form-select" id="fareClass">
+                            <option value="">All Classes</option>
+                            <option value="economy">Economy</option>
+                            <option value="premium">Premium Economy</option>
+                            <option value="business">Business</option>
+                            <option value="first">First Class</option>
+                          </select>
+                          <label for="fareClass">Cabin Class</label>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div class="table-responsive">
+                          <table class="table table-sm table-bordered">
+                            <thead>
+                              <tr class="table-light">
+                                <th>Fare Type</th>
+                                <th>Base Price</th>
+                                <th>Current Price</th>
+                                <th>Load Factor</th>
+                                <th>Action</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>Economy Basic</td>
+                                <td>$199</td>
+                                <td>
+                                  <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" value="$249">
+                                  </div>
+                                </td>
+                                <td>88%</td>
+                                <td>
+                                  <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-save"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>Economy Flex</td>
+                                <td>$249</td>
+                                <td>
+                                  <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" value="$299">
+                                  </div>
+                                </td>
+                                <td>76%</td>
+                                <td>
+                                  <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-save"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>Business Class</td>
+                                <td>$599</td>
+                                <td>
+                                  <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" value="$649">
+                                  </div>
+                                </td>
+                                <td>62%</td>
+                                <td>
+                                  <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-save"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <div class="col-12 text-end">
+                        <button type="button" class="btn btn-primary">
+                          <i class="fas fa-save me-2"></i>Save All Changes
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              
+              <div class="card">
+                <div class="card-header bg-white">
+                  <h5 class="card-title mb-0">System Notifications</h5>
+                </div>
+                <div class="card-body">
+                  <div class="list-group">
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                      <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">System Maintenance</h6>
+                        <small class="text-muted">3 hours ago</small>
+                      </div>
+                      <p class="mb-1">Scheduled system maintenance completed successfully.</p>
+                    </a>
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                      <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">Weather Alert</h6>
+                        <small class="text-muted">6 hours ago</small>
+                      </div>
+                      <p class="mb-1">Weather alerts for Eastern seaboard flights. Check status updates.</p>
+                    </a>
+                    <a href="javascript:void(0)" class="list-group-item list-group-item-action">
+                      <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">Crew Scheduling</h6>
+                        <small class="text-muted">12 hours ago</small>
+                      </div>
+                      <p class="mb-1">Crew rotation schedules updated for next week's flights.</p>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Login Modal -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Login to SkyConnect</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="loginForm">
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label">Email address</label>
+              <input type="email" class="form-control" id="loginEmail">
+            </div>
+            <div class="mb-3">
+              <label for="loginPassword" class="form-label">Password</label>
+              <input type="password" class="form-control" id="loginPassword">
+            </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" class="form-check-input" id="rememberMe">
+              <label class="form-check-label" for="rememberMe">Remember me</label>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <button type="button" class="btn btn-primary" id="loginSubmitBtn">Login</button>
+              <a href="javascript:void(0)">Forgot password?</a>
+            </div>
+          </form>
+          <hr>
+          <div class="text-center">
+            <p>Or login with:</p>
+            <button class="btn btn-outline-primary me-2">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="btn btn-outline-primary">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Signup Modal -->
+  <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="signupModalLabel">Create an Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="signupForm">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="firstName" class="form-label">First Name</label>
+                <input type="text" class="form-control" id="firstName">
+              </div>
+              <div class="col-md-6">
+                <label for="lastName" class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="lastName">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="signupEmail" class="form-label">Email address</label>
+              <input type="email" class="form-control" id="signupEmail">
+            </div>
+            <div class="mb-3">
+              <label for="signupPassword" class="form-label">Password</label>
+              <input type="password" class="form-control" id="signupPassword">
+            </div>
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirm Password</label>
+              <input type="password" class="form-control" id="confirmPassword">
+            </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" class="form-check-input" id="termsAgreed">
+              <label class="form-check-label" for="termsAgreed">
+                I agree to the <a href="javascript:void(0)">Terms of Service</a> and <a href="javascript:void(0)">Privacy Policy</a>
+              </label>
+            </div>
+            <button type="button" class="btn btn-primary w-100" id="signupSubmitBtn">Create Account</button>
+          </form>
+          <hr>
+          <div class="text-center">
+            <p>Or sign up with:</p>
+            <button class="btn btn-outline-primary me-2">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="btn btn-outline-primary">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-3 mb-4 mb-md-0">
+          <h5 class="mb-3">SkyConnect</h5>
+          <p>Connecting you to over 500+ destinations worldwide with exceptional service and competitive prices.</p>
+          <div class="d-flex">
+            <a href="javascript:void(0)" class="me-3 text-white">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="javascript:void(0)" class="me-3 text-white">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="javascript:void(0)" class="me-3 text-white">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="javascript:void(0)" class="text-white">
+              <i class="fab fa-linkedin-in"></i>
+            </a>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4 mb-md-0">
+          <h5 class="mb-3">Quick Links</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">About Us</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Destinations</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Special Offers</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Loyalty Program</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Careers</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3 mb-4 mb-md-0">
+          <h5 class="mb-3">Travel Information</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Baggage Policy</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Check-in Options</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Travel Requirements</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Special Assistance</a></li>
+            <li class="mb-2"><a href="javascript:void(0)" class="text-white text-decoration-none">Travel Insurance</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h5 class="mb-3">Contact Us</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><i class="fas fa-phone me-2"></i>1-800-SKY-CONN</li>
+            <li class="mb-2"><i class="fas fa-envelope me-2"></i>support@skyconnect.com</li>
+            <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>123 Aviation Blvd, New York, NY</li>
+          </ul>
+          <h5 class="mb-3 mt-4">Newsletter</h5>
+          <div class="input-group mb-3">
+            <input type="text" class="form-control" placeholder="Email Address">
+            <button class="btn btn-primary" type="button">Subscribe</button>
+          </div>
+        </div>
+      </div>
+      <hr class="mt-4 mb-4" style="border-color: rgba(255,255,255,0.1);">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <div class="mb-3 mb-md-0">
+          <p class="mb-0">&copy; 2025 SkyConnect Airlines. All rights reserved.</p>
+        </div>
+        <div>
+          <a href="javascript:void(0)" class="text-white text-decoration-none me-3">Privacy Policy</a>
+          <a href="javascript:void(0)" class="text-white text-decoration-none me-3">Terms of Service</a>
+          <a href="javascript:void(0)" class="text-white text-decoration-none">Accessibility</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+  <script id="app-script">
+    document.addEventListener('DOMContentLoaded', function() {
+      // Flight search tabs
+      const flightTab = document.getElementById('flight-tab');
+      const statusTab = document.getElementById('status-tab');
+      const checkinTab = document.getElementById('checkin-tab');
+      const flightSearchForm = document.getElementById('flight-search-form');
+      const flightStatusForm = document.getElementById('flight-status-form');
+      const checkinForm = document.getElementById('check-in-form');
+      
+      flightTab.addEventListener('click', function() {
+        flightTab.classList.add('active');
+        statusTab.classList.remove('active');
+        checkinTab.classList.remove('active');
+        flightSearchForm.classList.remove('d-none');
+        flightStatusForm.classList.add('d-none');
+        checkinForm.classList.add('d-none');
+      });
+      
+      statusTab.addEventListener('click', function() {
+        flightTab.classList.remove('active');
+        statusTab.classList.add('active');
+        checkinTab.classList.remove('active');
+        flightSearchForm.classList.add('d-none');
+        flightStatusForm.classList.remove('d-none');
+        checkinForm.classList.add('d-none');
+      });
+      
+      checkinTab.addEventListener('click', function() {
+        flightTab.classList.remove('active');
+        statusTab.classList.remove('active');
+        checkinTab.classList.add('active');
+        flightSearchForm.classList.add('d-none');
+        flightStatusForm.classList.add('d-none');
+        checkinForm.classList.remove('d-none');
+      });
+      
+      // Login Modal
+      const loginBtn = document.getElementById('loginBtn');
+      const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+      
+      loginBtn.addEventListener('click', function() {
+        loginModal.show();
+      });
+      
+      // Sign Up Modal
+      const signupBtn = document.getElementById('signupBtn');
+      const signupModal = new bootstrap.Modal(document.getElementById('signupModal'));
+      
+      signupBtn.addEventListener('click', function() {
+        signupModal.show();
+      });
+      
+      // Login Form Submission
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+      
+      loginSubmitBtn.addEventListener('click', function() {
+        // Simulate login
+        loginModal.hide();
+        document.getElementById('loginBtn').classList.add('d-none');
+        document.getElementById('signupBtn').classList.add('d-none');
+        document.getElementById('userProfileDropdown').classList.remove('d-none');
+      });
+      
+      // Signup Form Submission
+      const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+      
+      signupSubmitBtn.addEventListener('click', function() {
+        // Simulate signup
+        signupModal.hide();
+        document.getElementById('loginBtn').classList.add('d-none');
+        document.getElementById('signupBtn').classList.add('d-none');
+        document.getElementById('userProfileDropdown').classList.remove('d-none');
+      });
+      
+      // Logout
+      const logoutBtn = document.getElementById('logoutBtn');
+      
+      logoutBtn.addEventListener('click', function() {
+        document.getElementById('loginBtn').classList.remove('d-none');
+        document.getElementById('signupBtn').classList.remove('d-none');
+        document.getElementById('userProfileDropdown').classList.add('d-none');
+      });
+      
+      // Search flights
+      const searchFlightsBtn = document.getElementById('searchFlightsBtn');
+      const searchResultsSection = document.getElementById('searchResultsSection');
+      const flightsLoader = document.getElementById('flightsLoader');
+      
+      searchFlightsBtn.addEventListener('click', function() {
+        flightsLoader.style.display = 'block';
+        setTimeout(() => {
+          searchResultsSection.classList.remove('d-none');
+          flightsLoader.style.display = 'none';
+          
+          // Scroll to search results
+          searchResultsSection.scrollIntoView({ behavior: 'smooth' });
+        }, 1500);
+      });
+      
+      // Show flight details
+      window.showFlightDetails = function(flightId) {
+        const detailsElement = document.getElementById(`${flightId}Details`);
+        if (detailsElement.classList.contains('d-none')) {
+          detailsElement.classList.remove('d-none');
+        } else {
+          detailsElement.classList.add('d-none');
+        }
+      };
+      
+      // Seat selection
+      const seats = document.querySelectorAll('.seat.available');
+      seats.forEach(seat => {
+        seat.addEventListener('click', function() {
+          // Deselect currently selected seat
+          const selectedSeat = document.querySelector('.seat.selected');
+          if (selectedSeat) {
+            selectedSeat.classList.remove('selected');
+            selectedSeat.classList.add('available');
+          }
+          
+          // Select this seat
+          this.classList.remove('available');
+          this.classList.add('selected');
+        });
+      });
+      
+      // Complete booking
+      const completeBookingBtn = document.getElementById('completeBookingBtn');
+      const bookingFormSection = document.getElementById('bookingFormSection');
+      const confirmationSection = document.getElementById('confirmationSection');
+      
+      if (completeBookingBtn) {
+        completeBookingBtn.addEventListener('click', function() {
+          bookingFormSection.classList.add('d-none');
+          confirmationSection.classList.remove('d-none');
+          confirmationSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+      
+      // User type switching
+      const userTypeOptions = document.querySelectorAll('.user-type-option');
+      const generalSection = document.querySelector('.general-section');
+      const agentSection = document.querySelector('.agent-section');
+      const corporateSection = document.querySelector('.corporate-section');
+      const adminSection = document.querySelector('.admin-section');
+      
+      userTypeOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          const userType = this.getAttribute('data-type');
+          
+          // Hide all sections
+          generalSection.style.display = 'none';
+          agentSection.style.display = 'none';
+          corporateSection.style.display = 'none';
+          adminSection.style.display = 'none';
+          
+          // Show selected section
+          switch(userType) {
+            case 'general':
+              generalSection.style.display = 'block';
+              break;
+            case 'agent':
+              agentSection.style.display = 'block';
+              break;
+            case 'corporate':
+              corporateSection.style.display = 'block';
+              break;
+            case 'airline':
+              adminSection.style.display = 'block';
+              break;
+          }
+          
+          // Update dropdown button text
+          document.getElementById('userTypeDropdown').textContent = option.textContent;
+        });
+      });
+      
+      // Initialize charts for admin/corporate views
+      if (document.getElementById('loadFactorChart')) {
+        new Chart(document.getElementById('loadFactorChart'), {
+          type: 'bar',
+          data: {
+            labels: ['JFK-LAX', 'LAX-ORD', 'ORD-MIA', 'SFO-SEA', 'DFW-LAS'],
+            datasets: [{
+              label: 'Load Factor (%)',
+              data: [88, 75, 92, 65, 70],
+              backgroundColor: [
+                'rgba(13, 110, 253, 0.7)',
+                'rgba(13, 110, 253, 0.7)',
+                'rgba(13, 110, 253, 0.7)',
+                'rgba(13, 110, 253, 0.7)',
+                'rgba(13, 110, 253, 0.7)'
+              ],
+              borderColor: [
+                'rgb(13, 110, 253)',
+                'rgb(13, 110, 253)',
+                'rgb(13, 110, 253)',
+                'rgb(13, 110, 253)',
+                'rgb(13, 110, 253)'
+              ],
+              borderWidth: 1
+            }]
+          },
+          options: {
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100
+              }
+            }
+          }
+        });
+      }
+      
+      if (document.getElementById('spendChart')) {
+        new Chart(document.getElementById('spendChart'), {
+          type: 'line',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+              label: 'Travel Spend ($)',
+              data: [5000, 7500, 6800, 9200, 7900, 8500],
+              fill: false,
+              borderColor: 'rgb(75, 192, 192)',
+              tension: 0.1
+            }]
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
